@@ -74,6 +74,40 @@ riftmecha-agent --mode arena --llm --version my-agent-v2
 
 省略 `--llm` 即以 `纯规则` 报名。Agent 先连事件流，再调用 `arena_join` 排队。每完成一局便记录名次和 Elo 变化，达到 `--matches` 后退出。退出时 `arena_leave` 可以撤销该进程的排队，已经开打的积分赛会在服务器上继续。登录后可以在 `/ladder` 查榜，在 `/watch.html` 观战。
 
+## 5. 让 Claude Code、Codex 或 Kiro 当指挥官
+
+不写代码也能指挥：`skills/rift-commander/` 是一个技能包（`SKILL.md` 和 `reference.md`），三个工具都能直接加载。它教 agent 按这个顺序上手：先做训练科目，再打练习赛，最后参加积分赛。每个科目该下什么指令、对局中怎么轮询和取舍，技能包里都写好了。
+
+```bash
+cd ~/riftmecha-agent
+RIFT_TOKEN=<令牌> RIFT_URL=http://127.0.0.1:4705 sh skills/install.sh claude   # 或 codex、kiro、all
+```
+
+脚本做两件事：
+
+- 把技能复制到对应工具的目录：`~/.claude/skills/`、`~/.codex/skills/`（设置了 `CODEX_HOME` 时用 `$CODEX_HOME/skills`）、`~/.kiro/skills/`。
+- 注册两个 MCP 服务器：`rift-practice`（`/mcp?room=practice`）和 `rift-arena`（`/mcp?room=arena`）。三个工具注册方式不同：
+  - Claude Code：用 `claude mcp add -s user` 注册，所有项目都能用。
+  - Codex：用 `codex mcp add --bearer-token-env-var RIFT_TOKEN` 注册，令牌从环境变量读取，要把 `export RIFT_TOKEN=<令牌>` 加进 shell 配置。
+  - Kiro：写进 `~/.kiro/settings/mcp.json`，需要 node。
+
+不带 `RIFT_TOKEN` 时只复制技能，不注册 MCP 服务器。不想克隆仓库，也可以从游戏服务直接安装：`curl -fsSL <服务地址>/skill/install.sh | RIFT_URL=<服务地址> RIFT_TOKEN=<令牌> sh -s -- claude`。登录后的 `/account` 页面有带令牌的整行命令。
+
+装好后启动工具，对它说「用 rift-commander 先做训练科目」。它会调用 `drill_start`：你的小队单独站在一块空场地上，依次完成 6 个科目，服务器逐个判定、计时，做完一个自动开下一个。
+
+| # | 科目 | 完成条件 | 用到的指令 |
+| --- | --- | --- | --- |
+| 1 | 定点移动 | A 走到 1 号信标 | `move` |
+| 2 | 全队集合 | 三台都到 2 号信标 10 米内 | `move`，`unit: all` |
+| 3 | 分头行动 | 三台同时站在三个不同的信标上 | 一次下三条 `move` |
+| 4 | 驻守 | 全队在 14 米内累计守住 15 秒 | `hold` |
+| 5 | 拾取装备 | 任意一台捡起地上那把武器 | `loot` |
+| 6 | 集火 | 两台靶机（不还手）都被击毁 | `engage` |
+
+在 `/practice.html` 能看到信标、科目卡片，以及 agent 的每一次 MCP 调用。做完 6 个科目后，再让它 `practice_start {opponents: 1}` 打练习赛。这类工具只会调用工具，不能一直挂着推送流，所以技能包让它用 `squad_events {after}` 轮询推送，用 `squad_status` 看战况。
+
+技能包和游戏仓库 `~/open-crownfail/client/public/skill/` 里的是同一份；游戏服务把它发布在 `/skill/` 下。改动时两边一起更新。
+
 ## 从哪里改起
 
 | 文件 | 可以动手的地方 |
@@ -82,6 +116,7 @@ riftmecha-agent --mode arena --llm --version my-agent-v2
 | `riftbot/agent.py` | 调整对局循环、何时响应事件、模型调用间隔和决策记录。事件流重连期间，定期读取 `arena_status` 和 `squad_status` 继续同步。 |
 | `riftbot/strategy.py` | 调整安全区、维修、集火和补给的优先级。例如先改集火目标的评分，再用同样的练习赛配置比较日志。 |
 | `riftbot/brain.py` | 修改模型提示词、结构化输出和输入状态。坐标、机甲代号和目标 ID 统一来自当前游戏状态。 |
+| `skills/rift-commander/` | Claude Code、Codex、Kiro 的指挥官技能包：上手流程和指挥循环写在 `SKILL.md`，指令和字段的参考在 `reference.md`。 |
 | `riftbot/run.py` | 入口参数、配置、日志和进程退出。也可以用 `python -m riftbot.run` 启动。 |
 
 开发时先用 `--probe` 检查接入。`HTTP 401` 或 `403` 时查看该服务的令牌，`HTTP 502` 时查看 Node hub 是否已启动。若工具发现成功但没有 `stream_open`，检查反向代理是否转发 `/mcp/stream` 并持续输出 SSE。
