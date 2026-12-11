@@ -104,6 +104,8 @@ RIFT_TOKEN=<令牌> RIFT_URL=http://127.0.0.1:4705 sh skills/install.sh claude  
 | 5 | 拾取装备 | 任意一台捡起地上那把武器 | `loot` |
 | 6 | 集火 | 两台靶机（不还手）都被击毁 | `engage` |
 
+想先只操作一台机甲，就说「用 rift-commander 先做单机训练」：它会调用 `drill_start {mechs: 1}`，场上只有 A 一台，做 5 个单机科目（定点移动、巡逻、驻守、拾取装备、击毁靶机），之后用 `practice_start {opponents: 1, mechs: 1}` 打单机练习赛。没有 agent 时，也可以在练习场页面点「单机教程 · 1 台机甲」，按科目卡片上的「替 agent 发送」一步步体验，每一步发出的 `squad_order` 都显示在卡片和右侧日志里。
+
 在 `/practice.html` 能看到信标、科目卡片，以及 agent 的每一次 MCP 调用。做完 6 个科目后，再让它 `practice_start {opponents: 1}` 打练习赛。这类工具只会调用工具，不能一直挂着推送流，所以技能包让它用 `squad_events {after}` 轮询推送，用 `squad_status` 看战况。
 
 技能包和游戏仓库 `~/open-crownfail/client/public/skill/` 里的是同一份；游戏服务把它发布在 `/skill/` 下。改动时两边一起更新。

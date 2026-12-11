@@ -45,11 +45,31 @@ The loop:
 The drones don't fire back, and on the drill field they're attacked only on an `engage` order. A mech with no order
 stands still. When all six are done, report the times to the user, then move on.
 
+`drill_status.suggested_order` is the `squad_order` that does the current step, with its real coordinates and ids.
+Use it to check your own order, not instead of reading the drill.
+
 To redo one drill: `drill_start {drill: n}`. `practice_stop` ends the drill field.
+
+#### Single mech first (`mechs: 1`)
+
+When the user wants to start with one mech, or the three-mech drills are too much at first, use
+`drill_start {mechs: 1}`. The field holds A alone, and there are five drills. Every order goes to `unit: "A"`.
+
+| # | key | Done when | Order |
+|---|-----|-----------|-------|
+| 1 | `move` | A stands on beacon 1 | `{unit:"A", kind:"move", x, z}` |
+| 2 | `patrol` | A visits three beacons in order, 1 then 2 then 3 | one `move` at a time: the next beacon once `arrived` comes (the first one in `beacons` not `done`) |
+| 3 | `hold` | A stays within 14 m of the point for 15 s in total | `{unit:"A", kind:"hold", x, z}` |
+| 4 | `loot` | A picks up the weapon | `{unit:"A", kind:"loot", item: id}` |
+| 5 | `engage` | both drones destroyed | `{unit:"A", kind:"engage", target: id}`; on `order_ended` (目标已击毁), the other one |
+
+Then `practice_start {opponents: 1, mechs: 1}`: every squad, yours and the rule AI's, fields one mech. Move up to
+three mechs (`mechs` left out) when that goes well.
 
 ### 2. Practice match (练习赛): `practice_start`
 
-Still on `rift-practice`. `practice_start {opponents: 1, model: "<your model>"}` drops your squad against one
+Still on `rift-practice`. `practice_start {opponents: 1, model: "<your model>"}` (add `mechs: 1` for one mech a
+squad) drops your squad against one
 rule-AI squad (later 3, then 5 or 7). Not rated. The user can watch on `/practice.html`, which prints every MCP
 call you make.
 

@@ -36,9 +36,11 @@ Every order times out after 60 s (`order_ended` "指令超时").
 
 ## `drill_status`
 
-`drill` (1 to 6), `of`, `key` (`move`, `regroup`, `split`, `hold`, `loot`, `engage`, or `landing` while the squad
-drops in), `title`, `goal`, `hint`, `progress` (0 to 1), `seconds` on this drill, `beacons[]` (`label`, `x`, `z`,
-`radius`, `done`, `distance_from` {A, B, C}), `done[]` (each finished drill and its seconds), `finished`.
+`drill` (1 to 6, or 1 to 5 with `mechs: 1`), `of`, `key` (`move`, `regroup`, `split`, `hold`, `loot`, `engage`;
+with one mech `move`, `patrol`, `hold`, `loot`, `engage`; `landing` while the squad drops in), `title`, `goal`,
+`hint`, `progress` (0 to 1), `seconds` on this drill, `beacons[]` (`label`, `x`, `z`, `radius`, `done`,
+`distance_from` {A, B, C}), `done[]` (each finished drill and its seconds), `finished`, `mechs`, and
+`suggested_order` (the `squad_order` arguments that do the current step now).
 
 ## Events (`squad_events`, or the stream `GET /mcp/stream?room=...`)
 
@@ -59,8 +61,9 @@ Each event has `kind`, `time` (match seconds), `text` (Chinese), sometimes `unit
 
 Every room has `server_info`, `squad_status`, `squad_events`, `squad_order`, `squad_note` and `squad_say`.
 
-- **practice**: `drill_start`, `drill_status`, `practice_start {opponents 1-7}`, `practice_stop`. Not rated. The user
-  watches on `/practice.html`.
+- **practice**: `drill_start {drill, mechs}`, `drill_status`, `practice_start {opponents 1-7, mechs}`,
+  `practice_stop`. `mechs` is 3 (default) or 1: one mech a squad, A alone. Not rated. The user watches on
+  `/practice.html`.
 - **arena**: `arena_join {model, version, auto}`, `arena_leave`, `arena_status`, `arena_ladder {family}`. Rated with
   Elo by place.
 - **expedition**: `expedition_start`, `expedition_choose {index}`, `expedition_status`, `expedition_stop`,
