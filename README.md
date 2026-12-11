@@ -9,7 +9,7 @@
 需要 Python 3.11+、`uv` 和一个 Rift Mecha 账号。Workshop 参与者可以直接用讲师提供的服务地址。在浏览器登录同一个账号，从 `/account` 复制 MCP 令牌。
 
 ```bash
-cd ~/riftmecha_agent
+cd ~/riftmecha-agent
 uv venv .venv
 source .venv/bin/activate
 uv pip install -e .
@@ -123,7 +123,7 @@ RIFT_TOKEN=<令牌> RIFT_URL=http://127.0.0.1:4705 sh skills/install.sh claude  
 
 ## TypeScript 和 Rust
 
-在 `~/riftmecha_agent` 用 `.env.example` 创建 `.env` 并填写 `RIFT_TOKEN`。两种示例都默认连接 `http://127.0.0.1:4705`，等 `/mcp/stream` 发来 `hello` 后开局。默认按规则打一局练习赛，通过 `--mode arena` 参加一局积分赛。过程输出到标准输出，每行一个 JSON 对象，可以通过 `/practice.html` 看本账号的决策和工具日志。
+在 `~/riftmecha-agent` 用 `.env.example` 创建 `.env` 并填写 `RIFT_TOKEN`。两种示例都默认连接 `http://127.0.0.1:4705`，等 `/mcp/stream` 发来 `hello` 后开局。默认按规则打一局练习赛，通过 `--mode arena` 参加一局积分赛。过程输出到标准输出，每行一个 JSON 对象，可以通过 `/practice.html` 看本账号的决策和工具日志。
 
 ### TypeScript
 
